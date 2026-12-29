@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Purgo</AssemblyName>
+    <RootNamespace>Purgo</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Purgo.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>1.1.0</Version>
+    <Product>Purgo Uninstaller</Product>
+    <Company>Purgo</Company>
+    <Copyright>© 2026 Purgo</Copyright>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+
+  <!-- Dev builds can skip the UAC prompt: dotnet build -p:NoElevate=true -->
+  <PropertyGroup Condition="'$(NoElevate)' == 'true'">
+    <ApplicationManifest>app.dev.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Purgo.ico" />
+  </ItemGroup>
+
+</Project>

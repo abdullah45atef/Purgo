@@ -1,0 +1,138 @@
+<Window x:Class="Purgo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Purgo.Core"
+        Title="Purgo" Width="1320" Height="840" MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Icon="Assets/Purgo.ico"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.UI}" FontSize="13" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══ Sidebar ═══ -->
+        <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,18,0,10">
+                    <ContentControl ContentTemplate="{StaticResource Logo}" Focusable="False" />
+                    <TextBlock Text="Purgo" FontFamily="{StaticResource Font.Display}" FontSize="17" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="10,0,0,1" />
+                    <TextBlock Text="{Binding Version}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}"
+                               VerticalAlignment="Center" Margin="8,2,0,0" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="10,0,10,12">
+                    <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="2,0,2,8" />
+                    <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Settings'}" Tag="&#xE713;"
+                                 Command="{Binding NavigateCommand}" CommandParameter="settings"
+                                 IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=settings}" />
+                    <StackPanel Orientation="Horizontal" Margin="14,10,0,0">
+                        <Ellipse Width="6" Height="6" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource Brush.Success}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsElevated}" Value="False">
+                                            <Setter Property="Fill" Value="{DynamicResource Brush.Warning}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Margin="9,0,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{l:T 'Administrator mode'}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsElevated}" Value="False">
+                                            <Setter Property="Text" Value="{l:T 'Limited mode (not elevated)'}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="10,0">
+                        <TextBlock Text="{l:T 'Uninstall'}" Style="{StaticResource Text.Section}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Programs'}" Tag="&#xE71D;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="programs"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=programs}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Windows apps'}" Tag="&#xE719;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="store"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=store}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Traced installs'}" Tag="&#xE81C;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="traces"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=traces}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Forced uninstall'}" Tag="&#xE7BA;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="forced"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=forced}" />
+
+                        <TextBlock Text="{l:T 'Tools'}" Style="{StaticResource Text.Section}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Startup'}" Tag="&#xE945;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="startup"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=startup}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Junk files'}" Tag="&#xEA99;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="junk"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=junk}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Browser extensions'}" Tag="&#xEA86;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="extensions"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=extensions}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'File shredder'}" Tag="&#xE75C;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="shredder"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=shredder}" />
+
+                        <TextBlock Text="{l:T 'Safety'}" Style="{StaticResource Text.Section}" />
+                        <RadioButton Style="{StaticResource Nav}" Content="{l:T 'Backups'}" Tag="&#xE777;"
+                                     Command="{Binding NavigateCommand}" CommandParameter="backups"
+                                     IsChecked="{Binding CurrentKey, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=backups}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ Content ═══ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Style="{StaticResource Btn.Caption}" Content="&#xE921;" Click="OnMinimize" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Button x:Name="MaxButton" Style="{StaticResource Btn.Caption}" Content="&#xE922;" Click="OnMaximize" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Button Style="{StaticResource Btn.CaptionClose}" Content="&#xE8BB;" Click="OnClose" WindowChrome.IsHitTestVisibleInChrome="True" />
+            </StackPanel>
+
+            <Border Grid.Row="1" Margin="32,0,32,14" Padding="14,10" CornerRadius="8" Background="{DynamicResource Brush.InfoSubtle}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    Visibility="{Binding ExternalRemoved, Converter={StaticResource HasValueVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding ExternalRemovedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0">
+                        <Button Style="{StaticResource Btn.Ghost}" Content="{l:T 'Dismiss'}" Command="{Binding DismissExternalRemovedCommand}" />
+                        <Button Style="{StaticResource Btn.Primary}" Content="{l:T 'Scan leftovers'}" Command="{Binding ScanExternalRemovedCommand}" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ContentControl Grid.Row="2" Content="{Binding CurrentPage}" Margin="32,0,32,24" Focusable="False" />
+        </Grid>
+    </Grid>
+</Window>

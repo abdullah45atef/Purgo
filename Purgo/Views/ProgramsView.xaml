@@ -1,0 +1,261 @@
+<UserControl x:Class="Purgo.Views.ProgramsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Purgo.Core">
+    <UserControl.Resources>
+        <Style x:Key="KeyLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Label}">
+            <Setter Property="Margin" Value="0,14,0,3" />
+        </Style>
+        <Style x:Key="KeyValue" TargetType="TextBox" BasedOn="{StaticResource SelectableText}">
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+
+        <DataTemplate x:Key="Details">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="20,22,20,20">
+                    <ContentControl Style="{StaticResource AppIcon}" Width="44" Height="44" HorizontalAlignment="Left" />
+                    <TextBox Text="{Binding Name, Mode=OneWay}" Style="{StaticResource SelectableText}" FlowDirection="LeftToRight" TextAlignment="{DynamicResource Data.Alignment}" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,0" />
+                    <TextBlock Text="{Binding Publisher}" Style="{StaticResource Text.Secondary}" FlowDirection="LeftToRight" TextAlignment="{DynamicResource Data.Alignment}" Margin="0,2,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Publisher, Converter={StaticResource HasValueVis}}" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,6"><TextBlock Text="{Binding InstallerType}" /></Border>
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,6"><TextBlock Text="{Binding Architecture}" /></Border>
+                        <Border Style="{StaticResource Chip}" Margin="0,0,6,6"><TextBlock Text="{Binding Scope}" /></Border>
+                        <Border Style="{StaticResource Chip.Warning}" Margin="0,0,6,6" Visibility="{Binding UninstallerMissing, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="{l:T 'Uninstaller missing'}" />
+                        </Border>
+                    </WrapPanel>
+
+                    <Button Style="{StaticResource Btn.Primary}" Content="{l:T 'Uninstall'}" Tag="&#xE74D;" Margin="0,14,0,0" Height="36"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding DataContext.UninstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    <UniformGrid Columns="5" Margin="0,8,0,0">
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE838;" ToolTip="{l:T 'Open install folder'}" HorizontalAlignment="Stretch"
+                                Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE74C;" ToolTip="{l:T 'Open in Registry Editor'}" HorizontalAlignment="Stretch"
+                                Command="{Binding DataContext.OpenRegistryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE721;" ToolTip="{l:T 'Search the web for this program'}" HorizontalAlignment="Stretch"
+                                Command="{Binding DataContext.SearchOnlineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE70F;" ToolTip="{l:T 'Modify or repair'}" HorizontalAlignment="Stretch"
+                                Command="{Binding DataContext.ModifyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE774;" ToolTip="{l:T 'Publisher website'}" HorizontalAlignment="Stretch"
+                                Command="{Binding DataContext.OpenWebsiteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </UniformGrid>
+
+                    <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,16,0,2" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{l:T 'Version'}" Style="{StaticResource KeyLabel}" />
+                            <TextBox Text="{Binding Version, Mode=OneWay}" Style="{StaticResource KeyValue}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{l:T 'Installed'}" Style="{StaticResource KeyLabel}" />
+                            <TextBox Text="{Binding DateText, Mode=OneWay}" Style="{StaticResource KeyValue}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{l:T 'Size on disk'}" Style="{StaticResource KeyLabel}" />
+                    <TextBox Text="{Binding SizeText, Mode=OneWay}" Style="{StaticResource KeyValue}" />
+                    <TextBlock Text="{l:T 'Location'}" Style="{StaticResource KeyLabel}" />
+                    <TextBox Text="{Binding InstallLocation, Mode=OneWay}" Style="{StaticResource KeyValue}" FlowDirection="LeftToRight" TextAlignment="{x:Static l:L.PathAlignment}" />
+                    <TextBlock Text="{l:T 'Registry key'}" Style="{StaticResource KeyLabel}" />
+                    <TextBox Text="{Binding RegistryKey, Mode=OneWay}" Style="{StaticResource KeyValue}" FlowDirection="LeftToRight" TextAlignment="{x:Static l:L.PathAlignment}" FontFamily="{StaticResource Font.Mono}" FontSize="11.5"
+                             Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <TextBlock Text="{l:T 'Uninstall command'}" Style="{StaticResource KeyLabel}" />
+                    <TextBox Text="{Binding UninstallString, Mode=OneWay, TargetNullValue='—'}" Style="{StaticResource KeyValue}" FlowDirection="LeftToRight" TextAlignment="{x:Static l:L.PathAlignment}" FontFamily="{StaticResource Font.Mono}"
+                             FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <TextBlock Text="{l:T 'Comments'}" Style="{StaticResource KeyLabel}" Visibility="{Binding Comments, Converter={StaticResource HasValueVis}}" />
+                    <TextBox Text="{Binding Comments, Mode=OneWay}" Style="{StaticResource KeyValue}" Visibility="{Binding Comments, Converter={StaticResource HasValueVis}}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{l:T 'Programs'}" Style="{StaticResource Text.PageTitle}" />
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Subtitle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox Style="{StaticResource SearchBox}" Width="280" Tag="{l:T 'Search programs or publishers'}"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=120}" />
+
+                <!-- Hunter mode: press and drag the crosshair onto any window. -->
+                <Border x:Name="Hunter" Width="32" Height="32" Margin="8,0,0,0" CornerRadius="6" Background="Transparent" Cursor="Cross"
+                        MouseLeftButtonDown="OnHunterDown" MouseLeftButtonUp="OnHunterUp" MouseEnter="OnHunterEnter" MouseLeave="OnHunterLeave"
+                        ToolTip="{l:T 'Hunter mode: drag this target onto any window or tray icon to find the program it belongs to'}">
+                    <Canvas x:Name="HunterGlyph" Width="16" Height="16">
+                        <Ellipse Width="12" Height="12" Canvas.Left="2" Canvas.Top="2" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.4" />
+                        <Line X1="8" Y1="0" X2="8" Y2="5" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.4" />
+                        <Line X1="8" Y1="11" X2="8" Y2="16" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.4" />
+                        <Line X1="0" Y1="8" X2="5" Y2="8" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.4" />
+                        <Line X1="11" Y1="8" X2="16" Y2="8" Stroke="{DynamicResource Brush.TextSecondary}" StrokeThickness="1.4" />
+                        <Ellipse Width="2.4" Height="2.4" Canvas.Left="6.8" Canvas.Top="6.8" Fill="{DynamicResource Brush.Accent}" />
+                    </Canvas>
+                </Border>
+                <Button Style="{StaticResource Btn.Icon}" Content="&#xE72C;" ToolTip="{l:T 'Refresh'}" Command="{Binding RefreshCommand}" />
+                <Button x:Name="MoreButton" Style="{StaticResource Btn.Icon}" Content="&#xE712;" ToolTip="{l:T 'More'}" Click="OnMore">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{l:T 'Scan orphaned leftovers'}" Tag="&#xE721;" Command="{Binding ScanOrphansCommand}" />
+                            <Separator />
+                            <MenuItem Header="{l:T 'Export list as CSV'}" Tag="&#xE74E;" Command="{Binding ExportCsvCommand}" />
+                            <MenuItem Header="{l:T 'Export list as HTML report'}" Tag="&#xE8A5;" Command="{Binding ExportHtmlCommand}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="1" Margin="0,20,0,14">
+            <Border Style="{StaticResource SegmentBar}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" Content="{l:T 'All'}"
+                                 IsChecked="{Binding Filter, Converter={StaticResource Eq}, ConverterParameter=all}" />
+                    <RadioButton Style="{StaticResource Segment}"
+                                 IsChecked="{Binding Filter, Converter={StaticResource Eq}, ConverterParameter=recent}">
+                        <TextBlock><Run Text="{l:T 'Last 30 days'}" /><Run Text="  " /><Run Text="{Binding RecentCount, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" /></TextBlock>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Segment}"
+                                 IsChecked="{Binding Filter, Converter={StaticResource Eq}, ConverterParameter=large}">
+                        <TextBlock><Run Text="{l:T 'Over 1 GB'}" /><Run Text="  " /><Run Text="{Binding LargeCount, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" /></TextBlock>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Segment}"
+                                 IsChecked="{Binding Filter, Converter={StaticResource Eq}, ConverterParameter=broken}">
+                        <TextBlock><Run Text="{l:T 'Missing uninstaller'}" /><Run Text="  " /><Run Text="{Binding BrokenCount, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" /></TextBlock>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Btn.Ghost}" Content="{l:T 'Clear selection'}" Command="{Binding ClearChecksCommand}"
+                        Visibility="{Binding CheckedCount, Converter={StaticResource HasValueVis}}" Margin="0,0,8,0" />
+                <Button Style="{StaticResource Btn}" Content="{l:T 'Forced uninstall'}" Command="{Binding ForcedCommand}"
+                        ToolTip="{l:T 'Skip the program\'s own uninstaller and remove everything Purgo finds'}" />
+                <Button Style="{StaticResource Btn}" Content="{l:T 'Quick uninstall'}" Command="{Binding QuickUninstallCommand}" Margin="8,0,0,0"
+                        ToolTip="{l:T 'Run uninstallers silently where possible, then scan for leftovers'}" />
+                <Button Style="{StaticResource Btn.Primary}" Content="{Binding UninstallLabel}" Tag="&#xE74D;" Command="{Binding UninstallCommand}"
+                        Margin="8,0,0,0" MinWidth="112" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Body -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="GapColumn" Width="16" />
+                <ColumnDefinition x:Name="DetailsColumn" Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <DataGrid x:Name="Table" Style="{StaticResource Grid}" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}"
+                              Margin="1,0,1,1" MouseDoubleClick="OnRowDoubleClick" SelectionChanged="OnSelectionChanged">
+                        <DataGrid.InputBindings>
+                            <KeyBinding Key="Delete" Command="{Binding UninstallCommand}" />
+                            <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+                        </DataGrid.InputBindings>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{l:T 'Uninstall'}" Tag="&#xE74D;" Command="{Binding UninstallCommand}" InputGestureText="Del" />
+                                <MenuItem Header="{l:T 'Quick uninstall'}" Tag="&#xE945;" Command="{Binding QuickUninstallCommand}" />
+                                <MenuItem Header="{l:T 'Forced uninstall'}" Tag="&#xE7BA;" Command="{Binding ForcedCommand}" />
+                                <MenuItem Header="{l:T 'Modify or repair'}" Tag="&#xE70F;" Command="{Binding ModifyCommand}" />
+                                <Separator />
+                                <MenuItem Header="{l:T 'Open install folder'}" Tag="&#xE838;" Command="{Binding OpenFolderCommand}" />
+                                <MenuItem Header="{l:T 'Open in Registry Editor'}" Tag="&#xE74C;" Command="{Binding OpenRegistryCommand}" />
+                                <MenuItem Header="{l:T 'Search the web'}" Tag="&#xE721;" Command="{Binding SearchOnlineCommand}" />
+                                <MenuItem Header="{l:T 'Copy name'}" Tag="&#xE8C8;" Command="{Binding CopyNameCommand}" />
+                                <Separator />
+                                <MenuItem Header="{l:T 'Exclude from leftover scans'}" Tag="&#xE72E;" Command="{Binding AddExclusionCommand}" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="44" CanUserResize="False" CanUserSort="False">
+                                <DataGridTemplateColumn.HeaderTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding DataContext.AllChecked, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                  ToolTip="{l:T 'Select all shown'}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.HeaderTemplate>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="{l:T 'Name'}" Width="2*" MinWidth="220" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ContentControl Style="{StaticResource AppIcon}" Margin="0,0,12,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Cell.Data}" ToolTip="{Binding Name}" />
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                <Border Style="{StaticResource Chip.Accent}" Margin="8,0,0,0" Visibility="{Binding ShowNewBadge, Converter={StaticResource BoolVis}}">
+                                                    <TextBlock Text="{l:T 'New'}" />
+                                                </Border>
+                                                <Border Style="{StaticResource Chip.Warning}" Margin="8,0,0,0" Visibility="{Binding UninstallerMissing, Converter={StaticResource BoolVis}}"
+                                                        ToolTip="{l:T 'The uninstaller file is gone. Use forced uninstall to remove what is left.'}">
+                                                    <TextBlock Text="{l:T 'No uninstaller'}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:T 'Publisher'}" Binding="{Binding Publisher}" Width="*" MinWidth="120" ElementStyle="{StaticResource Cell.DataMuted}" />
+                            <DataGridTextColumn Header="{l:T 'Version'}" Binding="{Binding Version}" Width="110" ElementStyle="{StaticResource Cell.DataMuted}" />
+                            <DataGridTextColumn Header="{l:T 'Size'}" Binding="{Binding SizeText}" SortMemberPath="SizeBytes" Width="84"
+                                                ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Right}" />
+                            <DataGridTextColumn Header="{l:T 'Installed'}" Binding="{Binding DateText}" SortMemberPath="InstallDate" Width="98"
+                                                ElementStyle="{StaticResource Cell.Muted}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding IsLoading, Converter={StaticResource BoolVis}}">
+                        <ProgressBar IsIndeterminate="True" Width="220" />
+                        <TextBlock Text="{l:T 'Reading installed programs'}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="DetailsPane" Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <ContentControl Content="{Binding Selected}" ContentTemplate="{StaticResource Details}" Focusable="False"
+                                    Visibility="{Binding Selected, Converter={StaticResource HasValueVis}}" />
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
+                                Visibility="{Binding Selected, Converter={StaticResource HasValueVis}, ConverterParameter=invert}">
+                        <TextBlock Text="&#xE71D;" Style="{StaticResource Text.Icon}" FontSize="28" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                        <TextBlock Text="{l:T 'Select a program to see where it lives, how it was installed and what to do with it.'}"
+                                   Style="{StaticResource Text.Body}" TextAlignment="Center" Margin="0,12,0,0" FontSize="12.5"
+                                   Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

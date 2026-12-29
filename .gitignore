@@ -1,0 +1,34 @@
+## .NET / Visual Studio / WPF Build Artifacts
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+*.vsidx
+.vs/
+.vscode/
+.idea/
+*_wpftmp.csproj
+
+## Published Binaries (uploaded via GitHub Releases)
+Release/
+publish/
+*.exe
+*.dll
+*.pdb
+
+## Runtime / Local Data
+*.log
+settings.json
+history.json
+
+## OS Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

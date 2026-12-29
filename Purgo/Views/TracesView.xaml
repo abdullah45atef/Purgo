@@ -1,0 +1,161 @@
+<UserControl x:Class="Purgo.Views.TracesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Purgo.Core">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="{l:T 'Traced installs'}" Style="{StaticResource Text.PageTitle}" />
+            <TextBlock Text="{l:T 'Record exactly what a setup adds to the system, so it can be removed completely later.'}"
+                       Style="{StaticResource Text.Subtitle}" />
+        </StackPanel>
+
+        <!-- Recorder -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,20,0,16" Padding="20,18">
+            <Grid>
+                <!-- Idle -->
+                <Grid Visibility="{Binding State, Converter={StaticResource EqVis}, ConverterParameter=Idle}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'Trace a new installation'}" Style="{StaticResource Text.Heading}" />
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,4,0,12" FontSize="12.5"
+                                   Text="{l:T 'Purgo records the system first. Then you run the setup, and Purgo records again to see what changed.'}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Tag="{l:T 'Name of the program you are about to install'}" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="280" />
+                            <TextBox Tag="{l:T 'Installer file to launch (optional)'}" Text="{Binding InstallerPath, UpdateSourceTrigger=PropertyChanged}"
+                                     FlowDirection="LeftToRight" Width="240" Margin="8,0,0,0" />
+                            <Button Style="{StaticResource Btn}" Content="{l:T 'Choose installer…'}" Command="{Binding BrowseInstallerCommand}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource Btn.Primary}" Content="{l:T 'Start tracing'}" Tag="&#xE768;" VerticalAlignment="Bottom"
+                            Command="{Binding StartCommand}" MinWidth="140" />
+                </Grid>
+
+                <!-- Recording / analysing -->
+                <StackPanel Visibility="{Binding State, Converter={StaticResource EqVis}, ConverterParameter=Recording|Analyzing}">
+                    <Grid>
+                        <TextBlock>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Heading}">
+                                    <Setter Property="Text" Value="{l:T 'Recording the system before installation'}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding State}" Value="Analyzing">
+                                            <Setter Property="Text" Value="{l:T 'Recording again and comparing'}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Style="{StaticResource Btn.Ghost}" Content="{l:T 'Cancel'}" HorizontalAlignment="Right" Command="{Binding CancelCommand}" />
+                    </Grid>
+                    <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" />
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Label}" Margin="0,10,0,0" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <!-- Monitoring -->
+                <Grid Visibility="{Binding State, Converter={StaticResource EqVis}, ConverterParameter=Monitoring}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="12" Height="12" VerticalAlignment="Top" Margin="2,5,14,0">
+                        <Ellipse Fill="{DynamicResource Brush.Danger}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Style="{StaticResource Text.Heading}">
+                            <Run Text="{l:T 'Tracing'}" /> <Run Text="{Binding NewName, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,4,0,0" FontSize="12.5"
+                                   Text="{l:T 'Run the installer now and finish its setup. Start the program once if it creates settings on first run. Then click Finish.'}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Btn}" Content="{l:T 'Cancel'}" Command="{Binding CancelCommand}" />
+                        <Button Style="{StaticResource Btn.Primary}" Content="{l:T 'Finish'}" Tag="&#xE73E;" Command="{Binding FinishCommand}" Margin="8,0,0,0" MinWidth="110" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Saved traces -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="1.15*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <DataGrid Style="{StaticResource Grid}" ItemsSource="{Binding Traces}" SelectedItem="{Binding Selected}" SelectionMode="Single" Margin="1,0,1,1">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{l:T 'Trace'}" Width="*" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,8">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Cell.Data}" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Cell.Muted}" FontSize="12" Margin="0,2,0,0">
+                                                <Run Text="{Binding CreatedText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Items.Count, Mode=OneWay}" /><Run Text="{l:T ' items'}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="{l:T 'No traces yet. Start one before installing your next program.'}" Style="{StaticResource Text.Label}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="24" TextAlignment="Center"
+                               Visibility="{Binding Traces.Count, Converter={StaticResource HasValueVis}, ConverterParameter=invert}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="18,14,14,10" Visibility="{Binding Selected, Converter={StaticResource HasValueVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource Text.Heading}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource Text.Label}" Margin="0,3,0,0">
+                                <Run Text="{Binding Selected.FileCount, Mode=OneWay}" /><Run Text="{l:T ' file items  ·  '}" /><Run Text="{Binding Selected.RegistryCount, Mode=OneWay}" /><Run Text="{l:T ' registry items  ·  '}" /><Run Text="{Binding Selected.OtherCount, Mode=OneWay}" /><Run Text="{l:T ' other'}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" ToolTip="{l:T 'Delete this trace (does not change the system)'}" Command="{Binding DeleteCommand}" />
+                            <Button Style="{StaticResource Btn.Primary}" Content="{l:T 'Uninstall'}" Command="{Binding UninstallCommand}" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Grid.RowSpan="2" Text="{l:T 'A trace lists every file, folder and registry entry a setup created. Select one to review it or to uninstall with it.'}"
+                               Style="{StaticResource Text.Label}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                               TextAlignment="Center" Margin="40" MaxWidth="360"
+                               Visibility="{Binding Selected, Converter={StaticResource HasValueVis}, ConverterParameter=invert}" />
+                    <ListBox Grid.Row="1" ItemsSource="{Binding SelectedItems}" Style="{StaticResource PlainList}" Margin="4,0,4,4">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="30" Margin="10,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Icon}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding DisplayPath}" Style="{StaticResource Cell.Text}" FontSize="12.5" ToolTip="{Binding DisplayPath}" FlowDirection="LeftToRight" TextAlignment="{x:Static l:L.PathAlignment}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

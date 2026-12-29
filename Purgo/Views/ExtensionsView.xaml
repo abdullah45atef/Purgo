@@ -1,0 +1,78 @@
+<UserControl x:Class="Purgo.Views.ExtensionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Purgo.Core">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="{l:T 'Browser extensions'}" Style="{StaticResource Text.PageTitle}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Subtitle}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,20,0,14">
+            <TextBlock Text="{l:T 'Chrome, Edge, Brave, Vivaldi, Opera and Firefox. Close the browser before removing its extensions.'}"
+                       Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Btn.Icon}" Content="&#xE72C;" ToolTip="{l:T 'Refresh'}" Command="{Binding RefreshCommand}" />
+                <Button Style="{StaticResource Btn}" Content="{l:T 'Open folder'}" Tag="&#xE838;" Command="{Binding OpenFolderCommand}" Margin="8,0,0,0" />
+                <Button Style="{StaticResource Btn.Primary}" Content="{l:T 'Remove'}" Tag="&#xE74D;" Command="{Binding RemoveCommand}" Margin="8,0,0,0" MinWidth="104" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <Grid>
+                <DataGrid Style="{StaticResource Grid}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Margin="1,0,1,1">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="44" CanUserResize="False" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{l:T 'Extension'}" Width="1.4*" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource AppIcon}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Cell.Data}" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Cell.DataMuted}" FontSize="12" Margin="0,2,0,0"
+                                                       ToolTip="{Binding Description}" Visibility="{Binding Description, Converter={StaticResource HasValueVis}}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{l:T 'Browser'}" Width="150" SortMemberPath="Browser">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource Chip}"><TextBlock Text="{Binding Browser}" /></Border>
+                                        <TextBlock Text="{Binding Profile}" Style="{StaticResource Cell.Muted}" Margin="8,0,0,0" FontSize="12" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{l:T 'Version'}" Binding="{Binding Version}" Width="100" ElementStyle="{StaticResource Cell.DataMuted}" />
+                        <DataGridTextColumn Header="{l:T 'ID'}" Binding="{Binding Id}" Width="*" ElementStyle="{StaticResource Cell.DataMuted}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="{l:T 'No extensions found.'}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Visibility>
+                        <Binding Path="Items.Count" Converter="{StaticResource HasValueVis}" ConverterParameter="invert" />
+                    </TextBlock.Visibility>
+                </TextBlock>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,242 @@
+<UserControl x:Class="Purgo.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Purgo.Core">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="Border">
+            <Setter Property="Padding" Value="20,16" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style x:Key="RowLast" TargetType="Border" BasedOn="{StaticResource Row}">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="RowText" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="{l:T 'Settings'}" Style="{StaticResource Text.PageTitle}" />
+            <TextBlock Text="{l:T 'Changes are saved as you make them.'}" Style="{StaticResource Text.Subtitle}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+
+                <TextBlock Text="{l:T 'Appearance'}" Style="{StaticResource Text.Section}" Margin="2,0,0,8" />
+                <Border Style="{StaticResource Card}">
+                  <StackPanel>
+                    <Border Style="{StaticResource Row}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Style="{StaticResource RowTitle}" Text="Language · اللغة" />
+                                <TextBlock Text="{l:T 'Purgo restarts to apply the new language.'}" Style="{StaticResource RowText}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" Content="English" GroupName="lang"
+                                                 IsChecked="{Binding Language, Converter={StaticResource Eq}, ConverterParameter=en}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="العربية" GroupName="lang"
+                                                 IsChecked="{Binding Language, Converter={StaticResource Eq}, ConverterParameter=ar}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource RowLast}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="{l:T 'Theme'}" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="{l:T 'System follows the Windows app mode setting.'}" Style="{StaticResource RowText}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" Content="{l:T 'Dark'}" GroupName="theme"
+                                                 IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Dark}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="{l:T 'Light'}" GroupName="theme"
+                                                 IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Light}" />
+                                    <RadioButton Style="{StaticResource Segment}" Content="{l:T 'System'}" GroupName="theme"
+                                                 IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=System}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Text="{l:T 'Uninstalling'}" Style="{StaticResource Text.Section}" Margin="2,24,0,8" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource Row}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="{l:T 'Default scan mode'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Preselected when an uninstall starts. You can still change it each time.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Style="{StaticResource SegmentBar}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Segment}" Content="{l:T 'Safe'}" GroupName="smode"
+                                                     IsChecked="{Binding DefaultScanMode, Converter={StaticResource Eq}, ConverterParameter=Safe}" />
+                                        <RadioButton Style="{StaticResource Segment}" Content="{l:T 'Moderate'}" GroupName="smode"
+                                                     IsChecked="{Binding DefaultScanMode, Converter={StaticResource Eq}, ConverterParameter=Moderate}" />
+                                        <RadioButton Style="{StaticResource Segment}" Content="{l:T 'Advanced'}" GroupName="smode"
+                                                     IsChecked="{Binding DefaultScanMode, Converter={StaticResource Eq}, ConverterParameter=Advanced}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding CreateRestorePoint}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Create a restore point before uninstalling'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Takes a few extra seconds. Requires System Protection to be on for the system drive.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RecycleFiles}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Send deleted files to the Recycle Bin'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'When off, leftover files and folders are deleted permanently.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ConfirmDeletion}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Ask before deleting leftovers'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Shows a final confirmation after you review the list.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AutoCloseRunningApps}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Automatically close running program processes'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Closes background processes and file locks belonging to the program so files delete completely.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RemoveProvisionedStoreApps}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Remove Windows Store apps for all users'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Also removes provisioned packages so Windows updates and new user profiles do not reinstall them.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <Border Style="{StaticResource RowLast}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding EnableUninstallMonitor}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Watch for external uninstalls'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'When a program is uninstalled outside Purgo, offers to scan and clean its leftovers.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{l:T 'Exclusions'}" Style="{StaticResource Text.Section}" Margin="2,24,0,8" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource Row}">
+                            <StackPanel>
+                                <TextBlock Text="{l:T 'Protected programs and folders'}" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="{l:T 'Matching names or folder paths are never flagged during leftover or orphan scans.'}" Style="{StaticResource RowText}" />
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding NewExclusion, UpdateSourceTrigger=PropertyChanged}"
+                                             Tag="{l:T 'Program name or folder path (e.g. Minecraft)'}" />
+                                    <Button Grid.Column="1" Style="{StaticResource Btn}" Content="{l:T 'Folder…'}" Command="{Binding BrowseExclusionFolderCommand}" Margin="8,0,0,0" />
+                                    <Button Grid.Column="2" Style="{StaticResource Btn.Primary}" Content="{l:T 'Add'}" Command="{Binding AddExclusionCommand}" Margin="8,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource RowLast}" Visibility="{Binding Exclusions.Count, Converter={StaticResource HasValueVis}}">
+                            <ItemsControl ItemsSource="{Binding Exclusions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" FlowDirection="LeftToRight" TextAlignment="{x:Static l:L.PathAlignment}" />
+                                            <Button Grid.Column="1" Style="{StaticResource Btn.Ghost}" Content="{l:T 'Remove'}" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.RemoveExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{l:T 'Program list'}" Style="{StaticResource Text.Section}" Margin="2,24,0,8" />
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource Row}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowSystemComponents}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Show system components'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Runtimes and parts of other programs that Windows normally hides.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                        <Border Style="{StaticResource RowLast}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowUpdates}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T 'Show updates and hotfixes'}" Style="{StaticResource RowTitle}" />
+                                    <TextBlock Text="{l:T 'Patches registered as separate entries, such as KB updates.'}" Style="{StaticResource RowText}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{l:T 'About'}" Style="{StaticResource Text.Section}" Margin="2,24,0,8" />
+                <Border Style="{StaticResource Card}">
+                    <Border Style="{StaticResource RowLast}">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <ContentControl ContentTemplate="{StaticResource Logo}" Focusable="False" VerticalAlignment="Top" />
+                                <StackPanel Margin="14,0,0,0">
+                                    <TextBlock Style="{StaticResource RowTitle}"><Run Text="Purgo" /> <Run Text="{Binding Version, Mode=OneWay}" /></TextBlock>
+                                    <TextBlock Style="{StaticResource RowText}"><Run Text="{l:T 'Data folder: '}" /><Run Text="{Binding DataFolder, Mode=OneWay}" /></TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Style="{StaticResource Btn}" Content="{l:T 'Open data folder'}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Command="{Binding OpenDataFolderCommand}" />
+                        </Grid>
+                    </Border>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

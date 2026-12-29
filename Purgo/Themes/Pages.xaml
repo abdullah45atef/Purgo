@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Purgo.ViewModels"
+                    xmlns:v="clr-namespace:Purgo.Views">
+
+    <DataTemplate DataType="{x:Type vm:ProgramsViewModel}"><v:ProgramsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StoreAppsViewModel}"><v:StoreAppsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TracesViewModel}"><v:TracesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ForcedViewModel}"><v:ForcedView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StartupViewModel}"><v:StartupView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:JunkViewModel}"><v:JunkView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ExtensionsViewModel}"><v:ExtensionsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ShredderViewModel}"><v:ShredderView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BackupsViewModel}"><v:BackupsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+
+</ResourceDictionary>

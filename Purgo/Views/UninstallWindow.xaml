@@ -1,0 +1,363 @@
+<Window x:Class="Purgo.Views.UninstallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Purgo.Core"
+        Title="Uninstall" Width="840" Height="680" MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" WindowStyle="None"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.UI}" FontSize="13" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <DataTemplate x:Key="LeftoverRow">
+            <Grid Height="36" Margin="10,0,12,0" Background="Transparent">
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="LeftDoubleClick" CommandParameter="{Binding}"
+                                  Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                </Grid.InputBindings>
+                <Grid.ToolTip>
+                    <StackPanel MaxWidth="400">
+                        <TextBlock Text="{Binding ReasonText}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding DisplayPath}" FlowDirection="LeftToRight" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+                        <TextBlock Text="{l:T 'Double-click to open its location.'}" Margin="0,6,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                    </StackPanel>
+                </Grid.ToolTip>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Column="1" Text="{Binding Glyph}" Style="{StaticResource Text.Icon}" FontSize="13" Margin="12,0,10,0"
+                           Foreground="{DynamicResource Brush.TextMuted}" />
+                <TextBlock Grid.Column="2" Text="{Binding DisplayPath}" Style="{StaticResource Cell.Text}" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight" TextAlignment="{x:Static l:L.PathAlignment}" />
+                <Grid Grid.Column="3" Margin="12,0,0,0">
+                    <Border Style="{StaticResource Chip.Success}" Visibility="{Binding Confidence, Converter={StaticResource EqVis}, ConverterParameter=High}">
+                        <TextBlock Text="{l:T 'Leftover'}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip.Warning}" Visibility="{Binding Confidence, Converter={StaticResource EqVis}, ConverterParameter=Medium}">
+                        <TextBlock Text="{l:T 'Review'}" />
+                    </Border>
+                    <Border Style="{StaticResource Chip}" Visibility="{Binding Confidence, Converter={StaticResource EqVis}, ConverterParameter=Low}">
+                        <TextBlock Text="{l:T 'Unsure'}" />
+                    </Border>
+                </Grid>
+                <TextBlock Grid.Column="4" Text="{Binding SizeText}" Width="64" TextAlignment="Right" Style="{StaticResource Cell.Muted}" />
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Caption -->
+            <Grid>
+                <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <ContentControl ContentTemplate="{StaticResource Logo}" Focusable="False">
+                        <ContentControl.LayoutTransform>
+                            <ScaleTransform ScaleX="0.62" ScaleY="0.62" />
+                        </ContentControl.LayoutTransform>
+                    </ContentControl>
+                    <TextBlock Text="{l:T 'Uninstall'}" Margin="10,0,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Style="{StaticResource Btn.CaptionClose}" Content="&#xE8BB;" HorizontalAlignment="Right"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding CloseCommand}" />
+            </Grid>
+
+            <!-- Program header -->
+            <Grid Grid.Row="1" Margin="28,8,28,0" DataContext="{Binding Job}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ContentControl Style="{StaticResource AppIcon}" Width="40" Height="40" />
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FlowDirection="LeftToRight" TextAlignment="{DynamicResource Data.Alignment}" FontFamily="{StaticResource Font.Display}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Subtitle}" FlowDirection="LeftToRight" TextAlignment="{DynamicResource Data.Alignment}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Stepper -->
+            <ItemsControl Grid.Row="2" Margin="28,22,28,0" ItemsSource="{Binding Steps}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <Border x:Name="line" Height="2" CornerRadius="1" Background="{DynamicResource Brush.Border}" Margin="0,0,6,8" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="num" Text="{Binding Number}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextMuted}" />
+                                <TextBlock x:Name="label" Text="{Binding Label}" FontSize="12" Margin="8,0,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                <Setter TargetName="line" Property="Background" Value="{DynamicResource Brush.AccentPressed}" />
+                                <Setter TargetName="num" Property="Text" Value="&#xE73E;" />
+                                <Setter TargetName="num" Property="FontFamily" Value="{StaticResource Font.Icons}" />
+                                <Setter TargetName="num" Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                                <Setter TargetName="label" Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="line" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="num" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="label" Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                                <Setter TargetName="label" Property="FontWeight" Value="SemiBold" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Step content -->
+            <Grid Grid.Row="3" Margin="28,24,28,20">
+
+                <!-- Prepare -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"
+                              Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Prepare}">
+                    <StackPanel>
+                        <Border Padding="12,10" CornerRadius="6" Background="{DynamicResource Brush.InfoSubtle}" Margin="0,0,0,18"
+                                Visibility="{Binding Notice, Converter={StaticResource HasValueVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE946;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Notice}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Visibility="{Binding ShowScanModes, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="{l:T 'How deep should Purgo look for leftovers?'}" Style="{StaticResource Text.Heading}" />
+                            <TextBlock Style="{StaticResource Text.Body}" Margin="0,4,0,0"
+                                       Text="{l:T 'After the program\'s own uninstaller finishes, Purgo searches for files, folders and registry entries it left behind. You review everything before anything is deleted.'}" />
+                            <UniformGrid Columns="3" Margin="0,16,0,0">
+                                <RadioButton Style="{StaticResource OptionTile}" Margin="0,0,6,0" GroupName="mode"
+                                             IsChecked="{Binding Mode, Converter={StaticResource Eq}, ConverterParameter=Safe}">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:T 'Safe'}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{l:T 'Exact matches only: install folder, settings keys, uninstall entry.'}" Style="{StaticResource Text.Body}" FontSize="12" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource OptionTile}" Margin="3,0,3,0" GroupName="mode"
+                                             IsChecked="{Binding Mode, Converter={StaticResource Eq}, ConverterParameter=Moderate}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{l:T 'Moderate'}" FontWeight="SemiBold" />
+                                            <Border Style="{StaticResource Chip.Accent}" Margin="8,0,0,0"><TextBlock Text="{l:T 'Recommended'}" /></Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{l:T 'Adds startup entries, services, tasks, context menus, PATH and shortcuts.'}" Style="{StaticResource Text.Body}" FontSize="12" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource OptionTile}" Margin="6,0,0,0" GroupName="mode"
+                                             IsChecked="{Binding Mode, Converter={StaticResource Eq}, ConverterParameter=Advanced}">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:T 'Advanced'}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{l:T 'Deep search: COM classes, file types, firewall rules, shell caches, loose files.'}" Style="{StaticResource Text.Body}" FontSize="12" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,22,0,18" />
+
+                        <CheckBox Content="{l:T 'Create a system restore point first'}" IsChecked="{Binding CreateRestorePoint}" />
+                        <CheckBox Content="{l:T 'Run the uninstaller silently, without its prompts'}" IsChecked="{Binding Quiet}" Margin="0,12,0,0"
+                                  Visibility="{Binding CanQuiet, Converter={StaticResource BoolVis}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <TextBlock Text="&#xEA18;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.Success}" />
+                            <TextBlock Text="{l:T 'Registry entries are always backed up before they are deleted, and can be restored from Backups.'}"
+                                       Style="{StaticResource Text.Secondary}" Margin="8,0,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Working (uninstalling, scanning, removing) -->
+                <Grid Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Uninstalling|Scanning|Removing}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Heading}" TextTrimming="CharacterEllipsis" />
+                    <ProgressBar Grid.Row="1" IsIndeterminate="{Binding IsBusy}" Margin="0,14,0,0" />
+                    <Border Grid.Row="2" Margin="0,16,0,0" Padding="12,10" CornerRadius="6" Background="{DynamicResource Brush.InfoSubtle}"
+                            Visibility="{Binding WaitingForUninstaller, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE946;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                            <TextBlock Margin="10,0,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}"
+                                       Text="{l:T 'Follow the steps in the program\'s own uninstaller. Purgo continues automatically once it closes.'}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <ListBox ItemsSource="{Binding Log}" FlowDirection="LeftToRight" Style="{StaticResource PlainList}" Margin="6" x:Name="LogList"
+                                 FontFamily="{StaticResource Font.Mono}" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Margin="6,3" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </Grid>
+
+                <!-- Review -->
+                <Grid Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Review}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Padding="12,10" CornerRadius="6" Background="{DynamicResource Brush.WarningSubtle}" Margin="0,0,0,14"
+                            Visibility="{Binding Warning, Converter={StaticResource HasValueVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding Warning}" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="700" />
+                        </StackPanel>
+                    </Border>
+                    <Grid Grid.Row="1" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding FoundText}" Style="{StaticResource Text.Heading}" />
+                            <Border Style="{StaticResource SegmentBar}" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="tab"
+                                                 IsChecked="{Binding Tab, Converter={StaticResource Eq}, ConverterParameter=registry}">
+                                        <TextBlock><Run Text="{l:T 'Registry'}" /><Run Text="  " /><Run Text="{Binding RegistryItems.Count, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" /></TextBlock>
+                                    </RadioButton>
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="tab"
+                                                 IsChecked="{Binding Tab, Converter={StaticResource Eq}, ConverterParameter=files}">
+                                        <TextBlock><Run Text="{l:T 'Files and folders'}" /><Run Text="  " /><Run Text="{Binding FileItems.Count, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" /></TextBlock>
+                                    </RadioButton>
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="tab"
+                                                 IsChecked="{Binding Tab, Converter={StaticResource Eq}, ConverterParameter=other}">
+                                        <TextBlock><Run Text="{l:T 'Services and tasks'}" /><Run Text="  " /><Run Text="{Binding OtherItems.Count, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" /></TextBlock>
+                                    </RadioButton>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                            <TextBlock Text="{l:T 'Select'}" Style="{StaticResource Text.Label}" Margin="0,0,10,0" />
+                            <Button Style="{StaticResource Btn.Link}" Content="{l:T 'Recommended'}" Command="{Binding SelectRecommendedCommand}" />
+                            <TextBlock Text="·" Margin="8,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Button Style="{StaticResource Btn.Link}" Content="{l:T 'All'}" Command="{Binding SelectAllCommand}" />
+                            <TextBlock Text="·" Margin="8,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Button Style="{StaticResource Btn.Link}" Content="{l:T 'None'}" Command="{Binding SelectNoneCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Row="2" Style="{StaticResource Card}">
+                        <Grid>
+                            <ListBox ItemsSource="{Binding ActiveView}" Style="{StaticResource PlainList}" Margin="4"
+                                     ItemTemplate="{StaticResource LeftoverRow}">
+                                <ListBox.GroupStyle>
+                                    <GroupStyle>
+                                        <GroupStyle.HeaderTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="12,12,0,4">
+                                                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextSecondary}" />
+                                                    <TextBlock Text="{Binding ItemCount}" FontSize="12" Margin="8,0,0,0" Foreground="{DynamicResource Brush.TextMuted}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </GroupStyle.HeaderTemplate>
+                                    </GroupStyle>
+                                </ListBox.GroupStyle>
+                            </ListBox>
+                            <TextBlock Text="{l:T 'Nothing in this category.'}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{Binding ActiveView.IsEmpty, Converter={StaticResource BoolVis}}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Done -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520"
+                            Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Done}">
+                    <Border Width="52" Height="52" CornerRadius="26" HorizontalAlignment="Center">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource Brush.SuccessSubtle}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ResultOk}" Value="False">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.WarningSubtle}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock HorizontalAlignment="Center" FontSize="22">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                                    <Setter Property="Text" Value="&#xE73E;" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ResultOk}" Value="False">
+                                            <Setter Property="Text" Value="&#xE7BA;" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Text="{Binding ResultTitle}" FontFamily="{StaticResource Font.Display}" FontSize="18" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,0" />
+                    <TextBlock Text="{Binding ResultText}" Style="{StaticResource Text.Body}" TextAlignment="Center" Margin="0,8,0,0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0"
+                                Visibility="{Binding BackupId, Converter={StaticResource HasValueVis}}">
+                        <TextBlock Text="{l:T 'A backup was saved.'}" Style="{StaticResource Text.Secondary}" />
+                        <Button Style="{StaticResource Btn.Link}" Content="{l:T 'View backups'}" Margin="6,0,0,0" Command="{Binding OpenBackupsCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Footer -->
+            <Border Grid.Row="4" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="28,14">
+                <Grid MinHeight="34">
+                    <TextBlock Text="{Binding SelectionText}" VerticalAlignment="Center" Style="{StaticResource Text.Secondary}"
+                               Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Review}" />
+                    <TextBlock Text="{Binding ModeLabel}" VerticalAlignment="Center" Style="{StaticResource Text.Label}"
+                               Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Uninstalling|Scanning}" />
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Prepare}">
+                        <Button Style="{StaticResource Btn}" Content="{l:T 'Cancel'}" MinWidth="92" Command="{Binding CloseCommand}" IsCancel="True" />
+                        <Button Style="{StaticResource Btn.Primary}" Content="{Binding StartLabel}" MinWidth="120" Margin="8,0,0,0"
+                                Command="{Binding StartCommand}" IsDefault="True" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Uninstalling}">
+                        <Button Style="{StaticResource Btn}" Content="{l:T 'Continue without waiting'}" Command="{Binding SkipWaitCommand}"
+                                ToolTip="{l:T 'Use this if the uninstaller window is already closed but Purgo is still waiting'}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Scanning}">
+                        <Button Style="{StaticResource Btn}" Content="{l:T 'Stop scan'}" Command="{Binding CancelScanCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Review}">
+                        <Button Style="{StaticResource Btn}" Content="{l:T 'Keep everything'}" Command="{Binding CloseCommand}" />
+                        <Button Style="{StaticResource Btn.Danger}" Content="{l:T 'Delete selected'}" Tag="&#xE74D;" MinWidth="140" Margin="8,0,0,0"
+                                Command="{Binding DeleteCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=Done}">
+                        <Button Style="{StaticResource Btn.Primary}" Content="{l:T 'Close'}" MinWidth="104" Command="{Binding CloseCommand}" IsDefault="True" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
